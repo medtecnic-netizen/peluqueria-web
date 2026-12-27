@@ -75,7 +75,18 @@ el("#product-form").addEventListener("submit",async e=>{
 });
 async function deleteProduct(id){if(!confirm("¿Eliminar este producto?"))return;const {error}=await client.from("productos").delete().eq("id",id);if(error)alert("No se pudo eliminar: "+error.message);await loadProducts();}
 async function loadAppointments(){
-  const {data,error}=await client.from("citas").select("*").order("fecha",{ascending:true}).order("hora",{ascending:true});
+  const hoy = new Date();
+const fechaHoy =
+  hoy.getFullYear() + "-" +
+  String(hoy.getMonth() + 1).padStart(2, "0") + "-" +
+  String(hoy.getDate()).padStart(2, "0");
+
+const {data,error}=await client
+  .from("citas")
+  .select("*")
+  .gte("fecha", fechaHoy)
+  .order("fecha", {ascending:true})
+  .order("hora", {ascending:true});
   const box=el("#admin-appointments");if(error){box.textContent="No se pudieron cargar las citas.";return;}
   
 box.innerHTML = (data || []).map(c => `
