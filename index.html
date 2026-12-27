@@ -62,7 +62,11 @@
         <label>Teléfono<input name="telefono" required minlength="6" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
         <div class="form-row">
           <label>Fecha<input type="date" name="fecha" id="booking-date" required></label>
-          <label>Hora<input type="time" name="hora" required></label>
+          <label>Hora
+  <select name="hora" id="booking-time" required>
+    <option value="">Primero selecciona una fecha</option>
+  </select>
+</label>
         </div>
         <label>Comentario (opcional)<textarea name="observaciones" rows="3" maxlength="500" placeholder="¿Quieres indicarnos algo?"></textarea></label>
         <button class="button" type="submit">SOLICITAR CITA <span aria-hidden="true">→</span></button>
