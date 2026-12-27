@@ -1,6 +1,6 @@
 // Utiliza exactamente la misma URL y publishable key que app.js.
 const SUPABASE_URL = "https://ldenpbitrysdowkukiso.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PgmmyC6-5pqHa6UGqZjJzw_wlzjeS44";
 const client = window.supabase && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")
   ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 const el = s => document.querySelector(s);
