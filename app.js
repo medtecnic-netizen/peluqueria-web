@@ -229,8 +229,8 @@ async function submitBooking(event) {
   }
 
   form.reset();
-  message.textContent =
-    "¡Solicitud enviada! La peluquería contactará contigo para confirmar la cita.";
+ message.textContent =
+    "¡Tu cita está confirmada! ¡Te esperamos!";
 
   await loadAvailableHours();
 }
