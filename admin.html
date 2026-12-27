@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111111"><title>Administración | Peluquería Abdelhadi</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body class="admin-body">
+<header class="admin-header"><a class="brand" href="index.html"><span class="brand-mark">A</span><span><strong>ABDELHADI</strong><small>ADMINISTRACIÓN</small></span></a><a href="index.html">Ver página pública ↗</a></header>
+<main class="admin-main">
+  <section id="login-panel" class="admin-panel login-panel">
+    <p class="eyebrow">ZONA PRIVADA</p><h1>Administración</h1>
+    <p class="muted">Accede con el correo y la contraseña de tu usuario administrador.</p>
+    <form id="login-form" class="admin-form">
+      <label>Correo electrónico<input type="email" name="email" required autocomplete="username"></label>
+      <label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="button" type="submit">ENTRAR</button><p id="login-message" class="form-message"></p>
+    </form>
+    <p class="form-note">El usuario administrador se crea desde Supabase Authentication y se autoriza en la tabla administradores.</p>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="admin-title"><div><p class="eyebrow">PANEL DE CONTROL</p><h1>Hola, administrador</h1></div><button id="logout" class="button button-outline">Cerrar sesión</button></div>
+    <div class="admin-tabs"><button class="tab active" data-tab="settings">Web e imágenes</button><button class="tab" data-tab="products">Productos</button><button class="tab" data-tab="appointments">Citas</button></div>
+    <section class="admin-panel tab-panel" id="tab-settings">
+      <h2>Configuración de la página</h2>
+      <form id="settings-form" class="admin-form">
+        <label>Nombre del negocio<input name="nombre" value="Peluquería Abdelhadi" required></label>
+        <label>Descripción<textarea name="descripcion" rows="2"></textarea></label>
+        <label>Teléfono<input name="telefono" type="tel"></label>
+        <label>Dirección<input name="direccion"></label>
+        <label>Imagen de portada<input name="portada" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <label>Logotipo<input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+        <button class="button" type="submit">GUARDAR CONFIGURACIÓN</button><p class="form-message" id="settings-message"></p>
+      </form>
+    </section>
+    <section class="admin-panel tab-panel" id="tab-products" hidden>
+      <h2>Productos</h2>
+      <form id="product-form" class="admin-form">
+        <input type="hidden" name="id">
+        <label>Nombre<input name="nombre" required maxlength="120"></label>
+        <label>Descripción<textarea name="descripcion" rows="2" maxlength="500"></textarea></label>
+        <label>Precio (€)<input name="precio" type="number" min="0" step="0.01" required></label>
+        <label>Fotografía<input name="imagen" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button class="button" type="submit">GUARDAR PRODUCTO</button><button class="button button-outline" id="cancel-edit" type="button">Limpiar</button><p id="product-message" class="form-message"></p>
+      </form>
+      <div id="admin-products" class="admin-list"></div>
+    </section>
+    <section class="admin-panel tab-panel" id="tab-appointments" hidden>
+      <h2>Solicitudes de cita</h2><div id="admin-appointments" class="admin-list"></div>
+    </section>
+  </section>
+</main>
+</body>
+</html>

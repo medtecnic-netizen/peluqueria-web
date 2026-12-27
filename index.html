@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>Peluquería Abdelhadi | Reserva tu cita</title>
+  <meta name="description" content="Peluquería Abdelhadi. Reserva tu cita y descubre nuestros productos.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Peluquería Abdelhadi, inicio">
+      <span class="brand-mark">A</span>
+      <span><strong id="brand-name">ABDELHADI</strong><small>PELUQUERÍA</small></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a><a href="#productos">Productos</a><a href="#cita">Reservar cita</a><a href="#contacto">Contacto</a>
+    </nav>
+    <a class="button button-small" href="#cita">Pedir cita</a>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-image" id="hero-image"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow">ESTILO · CUIDADO · ELEGANCIA</p>
+        <h1 id="hero-title">Tu estilo,<br><em>nuestra pasión.</em></h1>
+        <p id="hero-description">Bienvenido a Peluquería Abdelhadi. Estamos aquí para ayudarte a lucir tu mejor versión.</p>
+        <a class="button" href="#cita">RESERVAR CITA <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-caption">PELUQUERÍA ABDELHADI</div>
+    </section>
+
+    <section class="intro section-wrap">
+      <p class="eyebrow">BIENVENIDO/A</p>
+      <h2>Un espacio para <em>tu estilo.</em></h2>
+      <p class="muted" id="intro-description">Descubre nuestro espacio y consulta nuestros productos. Reserva tu cita de forma sencilla.</p>
+    </section>
+
+    <section class="products section-wrap" id="productos">
+      <div class="section-heading">
+        <div><p class="eyebrow">SELECCIÓN ABDELHADI</p><h2>Nuestros <em>productos</em></h2></div>
+        <p class="muted">Conoce los productos disponibles en nuestro local.</p>
+      </div>
+      <div id="product-grid" class="product-grid">
+        <p class="muted">Cargando productos…</p>
+      </div>
+    </section>
+
+    <section class="booking" id="cita">
+      <div class="booking-copy">
+        <p class="eyebrow">RESERVA ONLINE</p>
+        <h2>Tu próxima cita<br><em>empieza aquí.</em></h2>
+        <p class="muted">Déjanos tus datos y la fecha y hora que prefieres. Nos pondremos en contacto para confirmar la cita.</p>
+      </div>
+      <form id="booking-form" class="booking-form">
+        <label>Nombre y apellidos<input name="nombre" required minlength="2" maxlength="100" autocomplete="name" placeholder="Tu nombre"></label>
+        <label>Teléfono<input name="telefono" required minlength="6" maxlength="25" autocomplete="tel" placeholder="Tu teléfono"></label>
+        <div class="form-row">
+          <label>Fecha<input type="date" name="fecha" id="booking-date" required></label>
+          <label>Hora<input type="time" name="hora" required></label>
+        </div>
+        <label>Comentario (opcional)<textarea name="observaciones" rows="3" maxlength="500" placeholder="¿Quieres indicarnos algo?"></textarea></label>
+        <button class="button" type="submit">SOLICITAR CITA <span aria-hidden="true">→</span></button>
+        <p class="form-note">La cita quedará pendiente hasta que la peluquería la confirme.</p>
+        <p id="booking-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="contact section-wrap" id="contacto">
+      <p class="eyebrow">ESTAMOS AQUÍ PARA TI</p>
+      <h2>Visítanos en <em>Abdelhadi.</em></h2>
+      <div class="contact-details">
+        <p><span>Teléfono</span><strong id="contact-phone">Añadir en configuración</strong></p>
+        <p><span>Dirección</span><strong id="contact-address">Añadir en configuración</strong></p>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>© <span id="year"></span> Peluquería Abdelhadi</span><a href="admin.html">Acceso administración</a></footer>
+</body>
+</html>
