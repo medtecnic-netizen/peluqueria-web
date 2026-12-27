@@ -208,13 +208,14 @@ async function submitBooking(event) {
     return;
   }
 
-  const { error } = await db.from("citas").insert({
+ const { error } = await db.from("citas").insert({
     nombre_cliente: values.nombre.trim(),
     telefono: values.telefono.trim(),
     fecha: values.fecha,
     hora: values.hora,
-    observaciones: values.observaciones.trim() || null
-  });
+    observaciones: values.observaciones.trim() || null,
+    estado: "confirmada"
+});
 
   if (error) {
     message.textContent =
