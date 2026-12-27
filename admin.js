@@ -77,7 +77,23 @@ async function deleteProduct(id){if(!confirm("¿Eliminar este producto?"))return
 async function loadAppointments(){
   const {data,error}=await client.from("citas").select("*").order("fecha",{ascending:true}).order("hora",{ascending:true});
   const box=el("#admin-appointments");if(error){box.textContent="No se pudieron cargar las citas.";return;}
-  box.innerHTML=(data||[]).map(c=>`<div class="admin-item"><div><strong>${esc(c.nombre_cliente)} · ${esc(c.telefono)}</strong><small>${esc(c.fecha)} · ${esc(String(c.hora).slice(0,5))} · ${esc(c.observaciones||"Sin comentario")}</small></div><div class="admin-actions"><select class="status-select" data-status="${c.id}"><option value="pendiente" ${c.estado==="pendiente"?"selected":""}>Pendiente</option><option value="confirmada" ${c.estado==="confirmada"?"selected":""}>Confirmada</option><option value="cancelada" ${c.estado==="cancelada"?"selected":""}>Cancelada</option></select></div></div>`).join("")||'<p class="muted">Todavía no hay solicitudes de cita.</p>';
-  box.querySelectorAll("[data-status]").forEach(s=>s.onchange=async()=>{const {error}=await client.from("citas").update({estado:s.value}).eq("id",s.dataset.status);if(error)alert("No se pudo actualizar el estado.");});
+  
+box.innerHTML = (data || []).map(c => `
+  <div class="admin-item">
+    <div>
+      <strong>${esc(c.nombre_cliente)} · ${esc(c.telefono)}</strong>
+      <small>
+        ${esc(c.fecha)} · ${esc(String(c.hora).slice(0,5))}
+        · ${esc(c.observaciones || "Sin comentario")}
+      </small>
+    </div>
+    <div class="admin-actions">
+      <span class="status-select">
+        ${c.estado === "confirmada" ? "Confirmada" : esc(c.estado)}
+      </span>
+    </div>
+  </div>
+`).join("") || '<p class="muted">Todavía no hay citas.</p>';
+
 }
 if(client) refreshAuth();
