@@ -1,7 +1,7 @@
 // Configuración pública de Supabase. La publishable key puede estar en el navegador.
 // La seguridad real depende de las políticas RLS configuradas en Supabase.
 const SUPABASE_URL = "https://ldenpbitrysdowkukiso.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PgmmyC6-5pqHa6UGqZjJzw_wlzjeS44";
 const db = window.supabase && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
   : null;
