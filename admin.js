@@ -1,5 +1,5 @@
 
-// Utiliza exactamente la misma URL y publishable key que app.js.
+// CONFIGURACIÓN DE SUPABASE
 const SUPABASE_URL = "https://ldenpbitrysdowkukiso.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PgmmyC6-5pqHa6UGqZjJzw_wlzjeS44";
 
@@ -8,6 +8,7 @@ const client = window.supabase && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publis
   : null;
 
 const el = s => document.querySelector(s);
+
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;",
   "<": "&lt;",
@@ -18,6 +19,7 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
 
 let currentConfig = null;
 
+// COMPROBAR ADMINISTRADOR
 async function isAdmin() {
   const { data: { session } } = await client.auth.getSession();
   if (!session) return false;
@@ -31,6 +33,7 @@ async function isAdmin() {
   return !error && !!data;
 }
 
+// ACTUALIZAR PANEL
 async function refreshAuth() {
   if (!client) {
     el("#login-message").textContent = "Falta configurar la Publishable key en admin.js.";
@@ -38,18 +41,22 @@ async function refreshAuth() {
   }
 
   const ok = await isAdmin();
+
   el("#login-panel").hidden = ok;
   el("#dashboard").hidden = !ok;
 
   if (ok) {
     await loadSettings();
     await loadProducts();
+    await loadGallery();
     await loadAppointments();
   }
 }
 
+// INICIAR SESIÓN
 el("#login-form").addEventListener("submit", async e => {
   e.preventDefault();
+
   const f = new FormData(e.currentTarget);
 
   const { error } = await client.auth.signInWithPassword({
@@ -64,11 +71,13 @@ el("#login-form").addEventListener("submit", async e => {
   await refreshAuth();
 });
 
+// CERRAR SESIÓN
 el("#logout").addEventListener("click", async () => {
   await client.auth.signOut();
   await refreshAuth();
 });
 
+// CAMBIAR PESTAÑAS
 document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach(x =>
     x.classList.toggle("active", x === b)
@@ -77,8 +86,13 @@ document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () =>
   document.querySelectorAll(".tab-panel").forEach(p =>
     p.hidden = p.id !== "tab-" + b.dataset.tab
   );
+
+  if (b.dataset.tab === "gallery") {
+    loadGallery();
+  }
 }));
 
+// SUBIR IMÁGENES A SUPABASE STORAGE
 async function upload(bucket, file) {
   if (!file) return null;
 
@@ -103,6 +117,7 @@ async function upload(bucket, file) {
   return client.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 }
 
+// CONFIGURACIÓN DE LA WEB
 async function loadSettings() {
   const { data } = await client
     .from("configuracion")
@@ -124,6 +139,7 @@ el("#settings-form").addEventListener("submit", async e => {
 
   const f = e.currentTarget;
   const msg = el("#settings-message");
+
   msg.textContent = "Guardando…";
 
   try {
@@ -155,6 +171,7 @@ el("#settings-form").addEventListener("submit", async e => {
   }
 });
 
+// PRODUCTOS
 async function loadProducts() {
   const { data, error } = await client
     .from("productos")
@@ -212,6 +229,7 @@ el("#product-form").addEventListener("submit", async e => {
 
   const f = e.currentTarget;
   const msg = el("#product-message");
+
   msg.textContent = "Guardando…";
 
   try {
@@ -233,6 +251,7 @@ el("#product-form").addEventListener("submit", async e => {
 
     f.reset();
     msg.textContent = "Producto guardado.";
+
     await loadProducts();
 
   } catch (err) {
@@ -254,6 +273,145 @@ async function deleteProduct(id) {
 
   await loadProducts();
 }
+
+// =====================================
+// GALERÍA DE CORTES
+// =====================================
+
+// MOSTRAR FOTOGRAFÍAS
+async function loadGallery() {
+  const box = el("#admin-gallery");
+
+  box.textContent = "Cargando fotografías…";
+
+  const { data, error } = await client
+    .from("galeria")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "No se pudieron cargar las fotografías: " + error.message;
+    return;
+  }
+
+  box.innerHTML = (data || []).map(p => `
+    <div class="admin-item">
+      <img src="${esc(p.imagen_url || "")}" alt="${esc(p.nombre)}">
+      <div>
+        <strong>${esc(p.nombre)}</strong>
+        <small>Fotografía de la galería</small>
+      </div>
+      <div class="admin-actions">
+        <button type="button" class="danger" data-gallery-delete="${esc(p.id)}">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  `).join("") || '<p class="muted">Todavía no hay fotografías en la galería.</p>';
+
+  box.querySelectorAll("[data-gallery-delete]").forEach(b => {
+    b.onclick = () => deleteGalleryPhoto(b.dataset.galleryDelete);
+  });
+}
+
+// SUBIR UNA FOTOGRAFÍA
+el("#gallery-form").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const f = e.currentTarget;
+  const msg = el("#gallery-message");
+
+  msg.textContent = "Subiendo fotografía…";
+
+  try {
+    const nombre = f.elements.nombre.value.trim();
+    const file = f.elements.imagen.files[0];
+
+    if (!file) {
+      throw new Error("Selecciona una fotografía.");
+    }
+
+    const imagenUrl = await upload("galeria", file);
+
+    const { error } = await client
+      .from("galeria")
+      .insert({
+        nombre: nombre,
+        imagen_url: imagenUrl
+      });
+
+    if (error) throw error;
+
+    f.reset();
+    msg.textContent = "¡Fotografía subida correctamente!";
+
+    await loadGallery();
+
+  } catch (err) {
+    msg.textContent = "Error: " + err.message;
+  }
+});
+
+// OBTENER LA RUTA DE UNA IMAGEN EN STORAGE
+function getGalleryStoragePath(url) {
+  try {
+    const parsed = new URL(url);
+    const marker = "/storage/v1/object/public/galeria/";
+
+    if (!parsed.pathname.includes(marker)) return null;
+
+    return decodeURIComponent(parsed.pathname.split(marker)[1]);
+  } catch {
+    return null;
+  }
+}
+
+// ELIMINAR FOTOGRAFÍA
+async function deleteGalleryPhoto(id) {
+  if (!confirm("¿Seguro que quieres eliminar esta fotografía de la galería?")) {
+    return;
+  }
+
+  const { data, error: readError } = await client
+    .from("galeria")
+    .select("id, imagen_url")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (readError || !data) {
+    alert("No se pudo encontrar la fotografía.");
+    return;
+  }
+
+  const path = getGalleryStoragePath(data.imagen_url);
+
+  if (path) {
+    const { error: storageError } = await client.storage
+      .from("galeria")
+      .remove([path]);
+
+    if (storageError) {
+      alert("No se pudo eliminar la imagen: " + storageError.message);
+      return;
+    }
+  }
+
+  const { error } = await client
+    .from("galeria")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    alert("No se pudo eliminar el registro: " + error.message);
+    return;
+  }
+
+  await loadGallery();
+}
+
+// =====================================
+// CITAS RESERVADAS
+// =====================================
 
 // ELIMINAR CITA AL PULSAR TERMINAR
 async function finishAppointment(id) {
@@ -326,10 +484,16 @@ async function loadAppointments() {
     </div>
   `).join("") || '<p class="muted">Todavía no hay citas.</p>';
 
-  // Activar los botones TERMINAR
   box.querySelectorAll("[data-finish]").forEach(b => {
     b.onclick = () => finishAppointment(b.dataset.finish);
   });
 }
 
+// LIMPIAR FORMULARIO DE GALERÍA
+el("#cancel-gallery-edit").onclick = () => {
+  el("#gallery-form").reset();
+  el("#gallery-message").textContent = "";
+};
+
+// INICIAR PANEL
 if (client) refreshAuth();
