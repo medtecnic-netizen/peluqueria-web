@@ -1,7 +1,5 @@
 
 const SUPABASE_URL = "https://ldenpbitrysdowkukiso.supabase.co";
-
-// CONSERVA AQUÍ TU CLAVE PÚBLICA ACTUAL:
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PgmmyC6-5pqHa6UGqZjJzw_wlzjeS44";
 
 const db = window.supabase.createClient(
@@ -28,6 +26,7 @@ function localDate() {
   return `${year}-${month}-${day}`;
 }
 
+// CARGAR CONFIGURACIÓN Y PRODUCTOS
 async function loadPublicContent() {
   const { data: config } = await db
     .from("configuracion")
@@ -36,26 +35,34 @@ async function loadPublicContent() {
     .maybeSingle();
 
   if (config) {
-    if (config.nombre)
+    if (config.nombre && $("#brand-name")) {
       $("#brand-name").textContent = config.nombre.toUpperCase();
+    }
 
-    if (config.descripcion)
+    if (config.descripcion && $("#hero-description")) {
       $("#hero-description").textContent = config.descripcion;
+    }
 
-    if (config.portada_url)
+    if (config.portada_url && $("#hero-image")) {
       $("#hero-image").style.backgroundImage =
         `linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.48),rgba(0,0,0,.18)),url("${config.portada_url}")`;
+    }
 
-    if (config.telefono)
+    if (config.telefono && $("#contact-phone")) {
       $("#contact-phone").textContent = config.telefono;
+    }
 
-    if (config.direccion)
+    if (config.direccion && $("#contact-address")) {
       $("#contact-address").textContent = config.direccion;
+    }
 
     if (config.logo_url) {
-      document.querySelector(".brand")
-        .querySelector(".brand-mark").innerHTML =
-        `<img src="${safeText(config.logo_url)}" alt="Logo" style="width:39px;height:39px;object-fit:contain">`;
+      const mark = document.querySelector(".brand .brand-mark");
+
+      if (mark) {
+        mark.innerHTML =
+          `<img src="${safeText(config.logo_url)}" alt="Logo" style="width:39px;height:39px;object-fit:contain">`;
+      }
     }
   }
 
@@ -68,31 +75,71 @@ async function loadPublicContent() {
   if (error) {
     $("#product-grid").innerHTML =
       '<p class="empty-state">No se pudieron cargar los productos.</p>';
-    return;
-  }
-
-  if (!products?.length) {
+  } else if (!products?.length) {
     $("#product-grid").innerHTML =
       '<p class="empty-state">Próximamente publicaremos nuestros productos.</p>';
+  } else {
+    $("#product-grid").innerHTML = products.map(p => `
+      <article class="product-card">
+        <img src="${safeText(p.imagen_url || "")}"
+             alt="${safeText(p.nombre)}" loading="lazy">
+        <div class="product-info">
+          <h3>${safeText(p.nombre)}</h3>
+          <p>${safeText(p.descripcion || "")}</p>
+          <span class="product-price">
+            ${Number(p.precio || 0).toFixed(2).replace(".", ",")} €
+          </span>
+        </div>
+      </article>
+    `).join("");
+  }
+}
+
+// =====================================
+// GALERÍA PÚBLICA
+// =====================================
+
+async function loadPublicGallery() {
+  const box = $("#gallery-grid");
+
+  if (!box) return;
+
+  box.innerHTML =
+    '<p class="gallery-empty">Cargando fotografías…</p>';
+
+  const { data, error } = await db
+    .from("galeria")
+    .select("id,nombre,imagen_url")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Error cargando galería:", error);
+
+    box.innerHTML =
+      '<p class="gallery-empty">No se pudieron cargar las fotografías.</p>';
+
     return;
   }
 
-  $("#product-grid").innerHTML = products.map(p => `
-    <article class="product-card">
-      <img src="${safeText(p.imagen_url || "")}"
-           alt="${safeText(p.nombre)}" loading="lazy">
-      <div class="product-info">
-        <h3>${safeText(p.nombre)}</h3>
-        <p>${safeText(p.descripcion || "")}</p>
-        <span class="product-price">
-          ${Number(p.precio || 0).toFixed(2).replace(".", ",")} €
-        </span>
-      </div>
+  if (!data || data.length === 0) {
+    box.innerHTML =
+      '<p class="gallery-empty">Próximamente publicaremos nuestros cortes.</p>';
+
+    return;
+  }
+
+  box.innerHTML = data.map(photo => `
+    <article class="gallery-card">
+      <img
+        src="${safeText(photo.imagen_url)}"
+        alt="${safeText(photo.nombre)}"
+        loading="lazy">
+      <h3>${safeText(photo.nombre)}</h3>
     </article>
   `).join("");
 }
 
-// Genera los turnos de media hora.
+// GENERAR TURNOS DE MEDIA HORA
 function generateSlots() {
   const slots = [];
 
@@ -114,7 +161,7 @@ function generateSlots() {
   return slots;
 }
 
-// Carga solamente las horas que siguen disponibles.
+// CARGAR HORAS DISPONIBLES
 async function loadAvailableHours() {
   const date = $("#booking-date").value;
   const select = $("#booking-time");
@@ -144,8 +191,10 @@ async function loadAvailableHours() {
   if (error) {
     select.innerHTML =
       '<option value="">No se pudieron cargar los horarios</option>';
+
     message.textContent =
       "Error al consultar la disponibilidad. Inténtalo de nuevo.";
+
     return;
   }
 
@@ -162,6 +211,7 @@ async function loadAvailableHours() {
     if (date === today) {
       const [h, m] = hour.split(":").map(Number);
       const slotDate = new Date();
+
       slotDate.setHours(h, m, 0, 0);
 
       if (slotDate <= now) return false;
@@ -175,6 +225,7 @@ async function loadAvailableHours() {
   if (!available.length) {
     select.innerHTML =
       '<option value="">No quedan horas disponibles</option>';
+
     message.textContent = "Prueba con otra fecha.";
   } else {
     select.innerHTML =
@@ -188,7 +239,7 @@ async function loadAvailableHours() {
   }
 }
 
-// Enviar reserva.
+// ENVIAR RESERVA
 async function submitBooking(event) {
   event.preventDefault();
 
@@ -208,14 +259,14 @@ async function submitBooking(event) {
     return;
   }
 
- const { error } = await db.from("citas").insert({
+  const { error } = await db.from("citas").insert({
     nombre_cliente: values.nombre.trim(),
     telefono: values.telefono.trim(),
     fecha: values.fecha,
     hora: values.hora,
     observaciones: values.observaciones.trim() || null,
     estado: "confirmada"
-});
+  });
 
   if (error) {
     message.textContent =
@@ -229,16 +280,20 @@ async function submitBooking(event) {
   }
 
   form.reset();
- message.textContent =
+
+  message.textContent =
     "¡Tu cita está confirmada! ¡Te esperamos!";
 
   await loadAvailableHours();
 }
 
+// EVENTOS
 $("#booking-form").addEventListener("submit", submitBooking);
 $("#booking-date").min = localDate();
 $("#booking-date").addEventListener("change", loadAvailableHours);
 
 $("#year").textContent = new Date().getFullYear();
 
+// CARGAR CONTENIDO
 loadPublicContent();
+loadPublicGallery();
