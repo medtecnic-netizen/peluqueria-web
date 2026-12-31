@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
   <title>Peluquería KSAR EL KBIR | Reserva tu cita</title>
-  <meta name="description" content="Peluquería Ksar Kbir. Reserva tu cita y descubre nuestros productos.">
+  <meta name="description" content="Peluquería Ksar Kbir. Reserva tu cita y descubre nuestros cortes y productos.">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="app.js"></script>
@@ -36,6 +36,70 @@
         font-size: 14px;
       }
     }
+
+    /* GALERÍA DE CORTES */
+    .gallery-section {
+      padding: 75px 0;
+      background: #111111;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 25px;
+      margin-top: 35px;
+    }
+
+    .gallery-card {
+      overflow: hidden;
+      background: #1b1b1b;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 8px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15);
+    }
+
+    .gallery-card img {
+      display: block;
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+    }
+
+    .gallery-card h3 {
+      padding: 17px;
+      margin: 0;
+      color: #f3d37a;
+      font-size: 17px;
+      text-align: center;
+    }
+
+    .gallery-empty {
+      color: #aaa;
+      text-align: center;
+      padding: 25px 0;
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 600px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .gallery-card img {
+        height: 190px;
+      }
+
+      .gallery-card h3 {
+        font-size: 14px;
+        padding: 12px 6px;
+      }
+    }
   </style>
 </head>
 
@@ -52,6 +116,7 @@
     <nav aria-label="Navegación principal">
       <a href="#inicio">Inicio</a>
       <a href="#productos">Productos</a>
+      <a href="#galeria">Galería</a>
       <a href="#cita">Reservar cita</a>
       <a href="#contacto">Contacto</a>
     </nav>
@@ -63,11 +128,11 @@
     <section class="hero" id="inicio">
       <div class="hero-image" id="hero-image"></div>
       <div class="hero-shade"></div>
-      <div class="hero-content">
-      </div>
+      <div class="hero-content"></div>
       <div class="hero-caption">PELUQUERÍA KSAR EL KBIR</div>
     </section>
 
+    <!-- PRODUCTOS -->
     <section class="products section-wrap" id="productos">
       <div class="section-heading">
         <div>
@@ -82,20 +147,41 @@
       </div>
     </section>
 
+    <!-- GALERÍA -->
+    <section class="gallery-section section-wrap" id="galeria">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NUESTROS TRABAJOS</p>
+          <h2>Galería de <em>cortes</em></h2>
+        </div>
+        <p class="muted">Descubre algunos de nuestros cortes y estilos.</p>
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid">
+        <p class="gallery-empty">Cargando fotografías…</p>
+      </div>
+    </section>
+
+    <!-- RESERVAS -->
     <section class="booking" id="cita">
       <div class="booking-copy">
         <p class="eyebrow">RESERVA ONLINE</p>
         <h2>Tu próxima cita<br><em>empieza aquí.</em></h2>
-        <p class="muted">Déjanos tus datos y la fecha y hora que prefieres. Tu cita quedará confirmada automáticamente si el horario está disponible.</p>
+        <p class="muted">
+          Déjanos tus datos y la fecha y hora que prefieres.
+          Tu cita quedará confirmada automáticamente si el horario está disponible.
+        </p>
       </div>
 
       <form id="booking-form" class="booking-form">
         <label>Nombre y apellidos
-          <input name="nombre" required minlength="2" maxlength="100" autocomplete="name" placeholder="Tu nombre">
+          <input name="nombre" required minlength="2" maxlength="100"
+                 autocomplete="name" placeholder="Tu nombre">
         </label>
 
         <label>Teléfono
-          <input name="telefono" required minlength="6" maxlength="25" autocomplete="tel" placeholder="Tu teléfono">
+          <input name="telefono" required minlength="6" maxlength="25"
+                 autocomplete="tel" placeholder="Tu teléfono">
         </label>
 
         <div class="form-row">
@@ -111,18 +197,22 @@
         </div>
 
         <label>Comentario (opcional)
-          <textarea name="observaciones" rows="3" maxlength="500" placeholder="¿Quieres indicarnos algo?"></textarea>
+          <textarea name="observaciones" rows="3" maxlength="500"
+                    placeholder="¿Quieres indicarnos algo?"></textarea>
         </label>
 
         <button class="button" type="submit">
           SOLICITAR CITA <span aria-hidden="true">→</span>
         </button>
 
-        <p class="form-note">Tu cita quedará confirmada automáticamente si el horario está disponible.</p>
+        <p class="form-note">
+          Tu cita quedará confirmada automáticamente si el horario está disponible.
+        </p>
         <p id="booking-message" class="form-message" role="status"></p>
       </form>
     </section>
 
+    <!-- CONTACTO -->
     <section class="contact section-wrap" id="contacto">
       <p class="eyebrow">ESTAMOS AQUÍ PARA TI</p>
       <h2>Visítanos en <em>Ksar Kbir.</em></h2>
