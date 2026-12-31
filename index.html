@@ -1,4 +1,4 @@
-
+```html
 <!doctype html>
 <html lang="es">
 <head>
@@ -43,39 +43,42 @@
       background: #111111;
     }
 
-.gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 220px));
-    gap: 20px;
-    justify-content: center;
-    margin-top: 30px;
-}
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 200px));
+      gap: 20px;
+      justify-content: center;
+      margin-top: 30px;
+    }
 
-.gallery-card img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    height: auto;
-    object-fit: cover;
-    border-radius: 12px;
-    display: block;
-}
-    .gallery-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15);
+    .gallery-card {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #1b1b1b;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
 
     .gallery-card img {
       display: block;
       width: 100%;
-      height: 280px;
+      aspect-ratio: 1 / 1 !important;
+      height: auto !important;
       object-fit: cover;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15);
     }
 
     .gallery-card h3 {
-      padding: 17px;
+      padding: 12px;
       margin: 0;
       color: #f3d37a;
-      font-size: 17px;
+      font-size: 15px;
       text-align: center;
     }
 
@@ -93,12 +96,13 @@
       }
 
       .gallery-card img {
-        height: 190px;
+        aspect-ratio: 1 / 1 !important;
+        height: auto !important;
       }
 
       .gallery-card h3 {
         font-size: 14px;
-        padding: 12px 6px;
+        padding: 10px 6px;
       }
     }
   </style>
@@ -238,3 +242,4 @@
   </footer>
 </body>
 </html>
+```
